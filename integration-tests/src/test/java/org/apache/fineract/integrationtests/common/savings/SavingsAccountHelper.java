@@ -109,21 +109,26 @@ public class SavingsAccountHelper {
         return sdf.format(calendar.getTime());
     }
 
-    public Integer applyForSavingsApplication(final Integer id, final Integer savingsProductID, final String accountType) {
+    public Integer applyForSavingsApplication(final Integer id, final Integer savingsProductID,
+            final String accountType) {
         return applyForSavingsApplicationOnDate(id, savingsProductID, accountType, CREATED_DATE);
     }
 
-    public Integer applyForSavingsApplicationOnDate(final Integer id, final Integer savingsProductID, final String accountType,
+    public Integer applyForSavingsApplicationOnDate(final Integer id, final Integer savingsProductID,
+            final String accountType,
             final String submittedOnDate) {
         return applyForSavingsApplicationOnDate(id, savingsProductID, accountType, null, false, submittedOnDate);
     }
 
-    public Integer applyForSavingsApplicationWithExternalId(final Integer id, final Integer savingsProductID, final String accountType,
+    public Integer applyForSavingsApplicationWithExternalId(final Integer id, final Integer savingsProductID,
+            final String accountType,
             String externalId, boolean withdrawalFeeForTransfers) {
-        return applyForSavingsApplicationOnDate(id, savingsProductID, accountType, externalId, withdrawalFeeForTransfers, CREATED_DATE);
+        return applyForSavingsApplicationOnDate(id, savingsProductID, accountType, externalId,
+                withdrawalFeeForTransfers, CREATED_DATE);
     }
 
-    public Integer applyForSavingsApplicationOnDate(final Integer id, final Integer savingsProductID, final String accountType,
+    public Integer applyForSavingsApplicationOnDate(final Integer id, final Integer savingsProductID,
+            final String accountType,
             String externalId, boolean withdrawalFeeForTransfers, final String submittedOnDate) {
         LOG.info("--------------------------------APPLYING FOR SAVINGS APPLICATION--------------------------------");
         final String savingsApplicationJSON = new SavingsApplicationTestBuilder() //
@@ -131,28 +136,34 @@ public class SavingsAccountHelper {
                 .withWithdrawalFeeForTransfers(withdrawalFeeForTransfers) //
                 .withSubmittedOnDate(submittedOnDate) //
                 .build(id.toString(), savingsProductID.toString(), accountType);
-        return Utils.performServerPost(this.requestSpec, this.responseSpec, SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
+        return Utils.performServerPost(this.requestSpec, this.responseSpec,
+                SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
                 savingsApplicationJSON, "savingsId");
     }
 
-    public Integer applyForSavingsApplicationWithDatatables(final Integer id, final Integer savingsProductID, final String accountType,
+    public Integer applyForSavingsApplicationWithDatatables(final Integer id, final Integer savingsProductID,
+            final String accountType,
             final String submittedOnDate, final String datatableName) {
-        LOG.info("----------------------------APPLYING FOR SAVINGS APPLICATION WITH DATATABLES----------------------------");
+        LOG.info(
+                "----------------------------APPLYING FOR SAVINGS APPLICATION WITH DATATABLES----------------------------");
         final String savingsApplicationJSON = new SavingsApplicationTestBuilder() //
                 .withSubmittedOnDate(submittedOnDate) //
                 .withDatatables(getTestDatatableAsJson(datatableName)) //
                 .build(id.toString(), savingsProductID.toString(), accountType);
-        return Utils.performServerPost(this.requestSpec, this.responseSpec, SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
+        return Utils.performServerPost(this.requestSpec, this.responseSpec,
+                SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
                 savingsApplicationJSON, "savingsId");
     }
 
-    public Object applyForSavingsApplicationWithFailure(final Integer id, final Integer savingsProductID, final String accountType,
+    public Object applyForSavingsApplicationWithFailure(final Integer id, final Integer savingsProductID,
+            final String accountType,
             final String submittedOnDate, final String responseAttribute) {
         LOG.info("----------------------------APPLYING FOR SAVINGS APPLICATION WITH ERROR----------------------------");
         final String savingsApplicationJSON = new SavingsApplicationTestBuilder() //
                 .withSubmittedOnDate(submittedOnDate) //
                 .build(id.toString(), savingsProductID.toString(), accountType);
-        return Utils.performServerPost(this.requestSpec, this.responseSpec, SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
+        return Utils.performServerPost(this.requestSpec, this.responseSpec,
+                SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER,
                 savingsApplicationJSON, responseAttribute);
     }
 
@@ -178,7 +189,8 @@ public class SavingsAccountHelper {
 
     public static Integer applyForGsimApplication(final String clientArrays, final RequestSpecification requestSpec,
             final ResponseSpecification responseSpec) {
-        return Utils.performServerPost(requestSpec, responseSpec, SAVINGS_ACCOUNT_URL + GSIM_SAVINGS + "?" + Utils.TENANT_IDENTIFIER,
+        return Utils.performServerPost(requestSpec, responseSpec,
+                SAVINGS_ACCOUNT_URL + GSIM_SAVINGS + "?" + Utils.TENANT_IDENTIFIER,
                 clientArrays, "gsimId");
     }
 
@@ -188,7 +200,9 @@ public class SavingsAccountHelper {
         String json = new Gson().toJson(map);
 
         return Utils.performServerPut(this.requestSpec, this.responseSpec,
-                SAVINGS_ACCOUNT_URL + "/" + savingsId + "?command=" + UPDATE_WITHHOLD_TAX_STATUS + "&" + Utils.TENANT_IDENTIFIER, json,
+                SAVINGS_ACCOUNT_URL + "/" + savingsId + "?command=" + UPDATE_WITHHOLD_TAX_STATUS + "&"
+                        + Utils.TENANT_IDENTIFIER,
+                json,
                 CommonConstants.RESPONSE_CHANGES);
     }
 
@@ -197,18 +211,22 @@ public class SavingsAccountHelper {
     }
 
     public HashMap approveSavingsOnDate(final Integer savingsID, final String approvalDate) {
-        LOG.info("--------------------------------- APPROVING SAVINGS APPLICATION ------------------------------------");
+        LOG.info(
+                "--------------------------------- APPROVING SAVINGS APPLICATION ------------------------------------");
         final String savingsOperationURL = createSavingsOperationURL(APPROVE_SAVINGS_COMMAND, savingsID);
         if (approvalDate == null || approvalDate.equals("")) {
             return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJSON(), IS_BLOCK);
         }
-        return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJsonOnDate(approvalDate), IS_BLOCK);
+        return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJsonOnDate(approvalDate),
+                IS_BLOCK);
     }
 
     public HashMap undoApproval(final Integer savingsID) {
-        LOG.info("--------------------------------- UNDO APPROVING SAVINGS APPLICATION -------------------------------");
+        LOG.info(
+                "--------------------------------- UNDO APPROVING SAVINGS APPLICATION -------------------------------");
         final String undoBodyJson = "{'note':'UNDO APPROVAL'}";
-        return performSavingApplicationActions(createSavingsOperationURL(UNDO_APPROVAL_SAVINGS_COMMAND, savingsID), undoBodyJson, IS_BLOCK);
+        return performSavingApplicationActions(createSavingsOperationURL(UNDO_APPROVAL_SAVINGS_COMMAND, savingsID),
+                undoBodyJson, IS_BLOCK);
     }
 
     public HashMap rejectApplication(final Integer savingsID) {
@@ -219,19 +237,23 @@ public class SavingsAccountHelper {
 
     public List rejectApplicationWithErrorCode(final Integer savingsId, final String date) {
         LOG.info("--------------------------------- REJECT SAVINGS APPLICATION -------------------------------");
-        return (List) performSavingActions(createSavingsOperationURL(REJECT_SAVINGS_COMMAND, savingsId), getRejectedSavingsAsJSON(date),
+        return (List) performSavingActions(createSavingsOperationURL(REJECT_SAVINGS_COMMAND, savingsId),
+                getRejectedSavingsAsJSON(date),
                 CommonConstants.RESPONSE_ERROR);
     }
 
     public HashMap withdrawApplication(final Integer savingsID) {
         LOG.info("--------------------------------- Withdraw SAVINGS APPLICATION -------------------------------");
-        return performSavingApplicationActions(createSavingsOperationURL(WITHDRAWN_BY_CLIENT_SAVINGS_COMMAND, savingsID),
+        return performSavingApplicationActions(
+                createSavingsOperationURL(WITHDRAWN_BY_CLIENT_SAVINGS_COMMAND, savingsID),
                 getWithdrawnSavingsAsJSON(), IS_BLOCK);
     }
 
     public HashMap activateSavings(final Integer savingsID) {
-        LOG.info("---------------------------------- ACTIVATING SAVINGS APPLICATION ----------------------------------");
-        return performSavingApplicationActions(createSavingsOperationURL(ACTIVATE_SAVINGS_COMMAND, savingsID), getActivatedSavingsAsJSON(),
+        LOG.info(
+                "---------------------------------- ACTIVATING SAVINGS APPLICATION ----------------------------------");
+        return performSavingApplicationActions(createSavingsOperationURL(ACTIVATE_SAVINGS_COMMAND, savingsID),
+                getActivatedSavingsAsJSON(),
                 IS_BLOCK);
     }
 
@@ -248,53 +270,65 @@ public class SavingsAccountHelper {
 
     }
 
-    public Object depositToSavingsAccount(final Integer savingsID, final String amount, String date, String jsonAttributeToGetback) {
+    public Object depositToSavingsAccount(final Integer savingsID, final String amount, String date,
+            String jsonAttributeToGetback) {
         LOG.info("--------------------------------- SAVINGS TRANSACTION DEPOSIT --------------------------------");
         return performSavingActions(createSavingsTransactionURL(DEPOSIT_SAVINGS_COMMAND, savingsID),
                 getSavingsTransactionJSON(amount, date), jsonAttributeToGetback);
     }
 
-    public Object withdrawalFromSavingsAccount(final Integer savingsId, final String amount, String date, String jsonAttributeToGetback) {
+    public Object withdrawalFromSavingsAccount(final Integer savingsId, final String amount, String date,
+            String jsonAttributeToGetback) {
         LOG.info("\n--------------------------------- SAVINGS TRANSACTION WITHDRAWAL --------------------------------");
         return performSavingActions(createSavingsTransactionURL(WITHDRAW_SAVINGS_COMMAND, savingsId),
                 getSavingsTransactionJSON(amount, date), jsonAttributeToGetback);
     }
 
-    public Object withdrawalFromSavingsAccountWithPaymentType(final Integer savingsId, final String amount, String date, String paymentType,
+    public Object withdrawalFromSavingsAccountWithPaymentType(final Integer savingsId, final String amount, String date,
+            String paymentType,
             String jsonAttributeToGetback) {
-        LOG.info("\n--------------------------------- SAVINGS TRANSACTION WITHDRAWAL WITH PAYMENT TYPE--------------------------------");
+        LOG.info(
+                "\n--------------------------------- SAVINGS TRANSACTION WITHDRAWAL WITH PAYMENT TYPE--------------------------------");
         return performSavingActions(createSavingsTransactionURL(WITHDRAW_SAVINGS_COMMAND, savingsId),
                 getSavingsTransactionPaymentTypeJSON(amount, date, paymentType), jsonAttributeToGetback);
     }
 
-    public Object payChargeToSavingsAccount(final Integer savingsID, final Integer chargeId, final String amount, String date,
+    public Object payChargeToSavingsAccount(final Integer savingsID, final Integer chargeId, final String amount,
+            String date,
             String jsonAttributeToGetback) {
         LOG.info("--------------------------------- PAY SAVINGS CHARGE --------------------------------");
-        return performSavingActions(createChargesURL("paycharge", savingsID, chargeId), getSavingsPayChargeJSON(amount, date),
+        return performSavingActions(createChargesURL("paycharge", savingsID, chargeId),
+                getSavingsPayChargeJSON(amount, date),
                 jsonAttributeToGetback);
     }
 
-    public Integer updateSavingsAccountTransaction(final Integer savingsId, final Integer transactionId, final String amount) {
+    public Integer updateSavingsAccountTransaction(final Integer savingsId, final Integer transactionId,
+            final String amount) {
         LOG.info("\n--------------------------------- MODIFY SAVINGS TRANSACTION  --------------------------------");
-        return (Integer) performSavingActions(createAdjustTransactionURL(MODIFY_TRASACTION_COMMAND, savingsId, transactionId),
+        return (Integer) performSavingActions(
+                createAdjustTransactionURL(MODIFY_TRASACTION_COMMAND, savingsId, transactionId),
                 getSavingsTransactionJSON(amount, LAST_TRANSACTION_DATE), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public Integer undoSavingsAccountTransaction(final Integer savingsId, final Integer transactionId) {
         LOG.info("\n--------------------------------- UNDO SAVINGS TRANSACTION  --------------------------------");
-        return (Integer) performSavingActions(createAdjustTransactionURL(UNDO_TRASACTION_COMMAND, savingsId, transactionId),
+        return (Integer) performSavingActions(
+                createAdjustTransactionURL(UNDO_TRASACTION_COMMAND, savingsId, transactionId),
                 getSavingsTransactionJSON("0", LAST_TRANSACTION_DATE), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public Integer reverseSavingsAccountTransaction(final Integer savingsId, final Integer transactionId) {
         LOG.info("\n--------------------------------- REVERSE SAVINGS TRANSACTION  --------------------------------");
-        return (Integer) performSavingActions(createAdjustTransactionURL(REVERSE_TRASACTION_COMMAND, savingsId, transactionId),
+        return (Integer) performSavingActions(
+                createAdjustTransactionURL(REVERSE_TRASACTION_COMMAND, savingsId, transactionId),
                 getSavingsTransactionJSON("0", LAST_TRANSACTION_DATE), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
-    public Integer reverseSavingsAccountTransaction(final Integer savingsId, final Integer transactionId, final boolean isBulk) {
+    public Integer reverseSavingsAccountTransaction(final Integer savingsId, final Integer transactionId,
+            final boolean isBulk) {
         LOG.info("\n--------------------------------- REVERSE SAVINGS TRANSACTION  --------------------------------");
-        return (Integer) performSavingActions(createAdjustTransactionURL(REVERSE_TRASACTION_COMMAND, savingsId, transactionId),
+        return (Integer) performSavingActions(
+                createAdjustTransactionURL(REVERSE_TRASACTION_COMMAND, savingsId, transactionId),
                 getSavingsTransactionJSON("0", LAST_TRANSACTION_DATE, isBulk), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
@@ -320,30 +354,38 @@ public class SavingsAccountHelper {
         return addChargesForSavings(savingsId, chargeId, addDueDate, BigDecimal.valueOf(100));
     }
 
-    public Integer addChargesForSavings(final Integer savingsId, final Integer chargeId, boolean addDueDate, BigDecimal amount) {
+    public Integer addChargesForSavings(final Integer savingsId, final Integer chargeId, boolean addDueDate,
+            BigDecimal amount) {
         LOG.info("--------------------------------- ADD CHARGES FOR SAVINGS --------------------------------");
-        return (Integer) performSavingActions(SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges?" + Utils.TENANT_IDENTIFIER,
+        return (Integer) performSavingActions(
+                SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges?" + Utils.TENANT_IDENTIFIER,
                 getPeriodChargeRequestJSON(chargeId, addDueDate, amount), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
-    public Integer addChargesForSavingsWithDueDate(final Integer savingsId, final Integer chargeId, String addDueDate, Integer amount) {
-        return (Integer) performSavingActions(SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges?" + Utils.TENANT_IDENTIFIER,
-                getPeriodChargeRequestJSONWithDueDate(chargeId, addDueDate, amount), CommonConstants.RESPONSE_RESOURCE_ID);
+    public Integer addChargesForSavingsWithDueDate(final Integer savingsId, final Integer chargeId, String addDueDate,
+            Integer amount) {
+        return (Integer) performSavingActions(
+                SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges?" + Utils.TENANT_IDENTIFIER,
+                getPeriodChargeRequestJSONWithDueDate(chargeId, addDueDate, amount),
+                CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public Integer payCharge(final Integer chargeId, final Integer savingsId, String amount, String dueDate) {
-        return (Integer) performSavingActions(createChargesURL("paycharge", savingsId, chargeId), getSavingsPayChargeJSON(amount, dueDate),
+        return (Integer) performSavingActions(createChargesURL("paycharge", savingsId, chargeId),
+                getSavingsPayChargeJSON(amount, dueDate),
                 CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public Integer waiveCharge(final Integer chargeId, final Integer savingsId) {
-        return (Integer) performSavingActions(createChargesURL("waive", savingsId, chargeId), getSavingsWaiveChargeJSON(),
+        return (Integer) performSavingActions(createChargesURL("waive", savingsId, chargeId),
+                getSavingsWaiveChargeJSON(),
                 CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public HashMap updateCharges(final Integer chargeId, final Integer savingsId) {
         return Utils.performServerPut(this.requestSpec, this.responseSpec,
-                SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges/" + chargeId + "?" + Utils.TENANT_IDENTIFIER, getModifyChargeJSON(),
+                SAVINGS_ACCOUNT_URL + "/" + savingsId + "/charges/" + chargeId + "?" + Utils.TENANT_IDENTIFIER,
+                getModifyChargeJSON(),
                 CommonConstants.RESPONSE_CHANGES);
     }
 
@@ -363,7 +405,8 @@ public class SavingsAccountHelper {
     public HashMap unblockSavings(final Integer savingsID) {
         LOG.info("---------------------------------- UNBLOCKING SAVINGS ACCOUNT ----------------------------------");
         Boolean isBlock = true;
-        return performSavingApplicationActions(createSavingsOperationURL(UNBLOCK_SAVINGS_COMMAND, savingsID), getActivatedSavingsAsJSON(),
+        return performSavingApplicationActions(createSavingsOperationURL(UNBLOCK_SAVINGS_COMMAND, savingsID),
+                getActivatedSavingsAsJSON(),
                 isBlock);
     }
 
@@ -389,13 +432,15 @@ public class SavingsAccountHelper {
     }
 
     public HashMap unblockCredit(final Integer savingsID) {
-        LOG.info("---------------------------------- UNBLOCKING CREDIT TRANSACTIONS ----------------------------------");
+        LOG.info(
+                "---------------------------------- UNBLOCKING CREDIT TRANSACTIONS ----------------------------------");
         Boolean isBlock = true;
         return performSavingApplicationActions(createSavingsOperationURL(UNBLOCK_CREDITS_SAVINGS_COMMAND, savingsID),
                 getActivatedSavingsAsJSON(), isBlock);
     }
 
-    public Object holdAmountInSavingsAccount(final Integer savingsID, final String amount, final Boolean lienAllowed, String date,
+    public Object holdAmountInSavingsAccount(final Integer savingsID, final String amount, final Boolean lienAllowed,
+            String date,
             String jsonAttributeToGetback) {
         LOG.info("--------------------------------- SAVINGS TRANSACTION HOLD AMOUNT--------------------------------");
 
@@ -404,8 +449,10 @@ public class SavingsAccountHelper {
     }
 
     public Integer releaseAmount(final Integer savingsId, final Integer transactionId) {
-        LOG.info("\n--------------------------------- SAVINGS TRANSACTION RELEASE AMOUNT--------------------------------");
-        return (Integer) performSavingActions(createAdjustTransactionURL(RELEASE_AMOUNT_SAVINGS_COMMAND, savingsId, transactionId),
+        LOG.info(
+                "\n--------------------------------- SAVINGS TRANSACTION RELEASE AMOUNT--------------------------------");
+        return (Integer) performSavingActions(
+                createAdjustTransactionURL(RELEASE_AMOUNT_SAVINGS_COMMAND, savingsId, transactionId),
                 getSavingsTransactionJSON("1000", LAST_TRANSACTION_DATE), CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
@@ -491,7 +538,8 @@ public class SavingsAccountHelper {
         return savingsAccountWithdrawalJson;
     }
 
-    private String getLienSavingsTransactionJSON(final String amount, final String transactionDate, final Boolean lienAllowed) {
+    private String getLienSavingsTransactionJSON(final String amount, final String transactionDate,
+            final Boolean lienAllowed) {
         final HashMap<String, Object> map = new HashMap<>();
         map.put("locale", CommonConstants.LOCALE);
         map.put("dateFormat", CommonConstants.DATE_FORMAT);
@@ -504,7 +552,8 @@ public class SavingsAccountHelper {
         return savingsAccountWithdrawalJson;
     }
 
-    private String getSavingsTransactionPaymentTypeJSON(final String amount, final String transactionDate, final String paymentTypeId) {
+    private String getSavingsTransactionPaymentTypeJSON(final String amount, final String transactionDate,
+            final String paymentTypeId) {
         final HashMap<String, String> map = new HashMap<>();
         map.put("locale", CommonConstants.LOCALE);
         map.put("dateFormat", CommonConstants.DATE_FORMAT);
@@ -600,14 +649,17 @@ public class SavingsAccountHelper {
     }
 
     private String createSavingsGsimOperationURL(final String command, final Integer gsimID) {
-        return SAVINGS_ACCOUNT_URL + GSIM_SAVINGS_COMMAND + "/" + gsimID + "?command=" + command + "&" + Utils.TENANT_IDENTIFIER;
+        return SAVINGS_ACCOUNT_URL + GSIM_SAVINGS_COMMAND + "/" + gsimID + "?command=" + command + "&"
+                + Utils.TENANT_IDENTIFIER;
     }
 
     private String createSavingsTransactionURL(final String command, final Integer savingsID) {
-        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions?command=" + command + "&" + Utils.TENANT_IDENTIFIER;
+        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions?command=" + command + "&"
+                + Utils.TENANT_IDENTIFIER;
     }
 
-    private String createAdjustTransactionURL(final String command, final Integer savingsID, final Integer transactionId) {
+    private String createAdjustTransactionURL(final String command, final Integer savingsID,
+            final Integer transactionId) {
         return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions/" + transactionId + "?command=" + command + "&"
                 + Utils.TENANT_IDENTIFIER;
     }
@@ -617,11 +669,13 @@ public class SavingsAccountHelper {
     }
 
     private String createSavingsPostInterestAsOnURL(final String command, final Integer savingsID) {
-        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions/" + "?command=" + command + "&" + Utils.TENANT_IDENTIFIER;
+        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions/" + "?command=" + command + "&"
+                + Utils.TENANT_IDENTIFIER;
     }
 
     private String createChargesURL(final String command, final Integer savingsID, final Integer chargeId) {
-        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/charges/" + chargeId + "?command=" + command + "&" + Utils.TENANT_IDENTIFIER;
+        return SAVINGS_ACCOUNT_URL + "/" + savingsID + "/charges/" + chargeId + "?command=" + command + "&"
+                + Utils.TENANT_IDENTIFIER;
     }
 
     public ArrayList getSavingsCollectionAttribute(final Integer savingsID, final String jSONAttribute) {
@@ -641,28 +695,33 @@ public class SavingsAccountHelper {
     }
 
     public HashMap getSavingsCharge(final Integer savingsID, final Integer savingsChargeId) {
-        final String URL = SAVINGS_ACCOUNT_URL + "/" + savingsID + "/charges/" + savingsChargeId + "?" + Utils.TENANT_IDENTIFIER;
+        final String URL = SAVINGS_ACCOUNT_URL + "/" + savingsID + "/charges/" + savingsChargeId + "?"
+                + Utils.TENANT_IDENTIFIER;
         return Utils.performServerGet(requestSpec, responseSpec, URL, "");
     }
 
     public HashMap getSavingsTransaction(final Integer savingsID, final Integer savingsTransactionId) {
-        final String URL = SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions/" + savingsTransactionId + "?" + Utils.TENANT_IDENTIFIER;
+        final String URL = SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions/" + savingsTransactionId + "?"
+                + Utils.TENANT_IDENTIFIER;
         return Utils.performServerGet(requestSpec, responseSpec, URL, "");
     }
 
     public SavingsAccountTransactionsSearchResponse searchTransactions(Integer savingsId,
             PagedRequestSavingsTransactionSearch searchReqeust) {
-        final String SAVINGS_TRANSACTIONS_SEARCH_URL = SAVINGS_ACCOUNT_URL + "/" + savingsId + "/transactions/search" + "?"
+        final String SAVINGS_TRANSACTIONS_SEARCH_URL = SAVINGS_ACCOUNT_URL + "/" + savingsId + "/transactions/search"
+                + "?"
                 + Utils.TENANT_IDENTIFIER;
         String jsonBodyToSend = GSON.toJson(searchReqeust);
-        String response = Utils.performServerPost(this.requestSpec, this.responseSpec, SAVINGS_TRANSACTIONS_SEARCH_URL, jsonBodyToSend);
+        String response = Utils.performServerPost(this.requestSpec, this.responseSpec, SAVINGS_TRANSACTIONS_SEARCH_URL,
+                jsonBodyToSend);
         return GSON.fromJson(response, SavingsAccountTransactionsSearchResponse.class);
     }
 
     public List<HashMap> getSavingsTransactions(final Integer savingsID) {
         final Object get = getSavingsCollectionAttribute(savingsID, "transactions");
         final String json = new Gson().toJson(get);
-        return new Gson().fromJson(json, new TypeToken<ArrayList<HashMap>>() {}.getType());
+        return new Gson().fromJson(json, new TypeToken<ArrayList<HashMap>>() {
+        }.getType());
     }
 
     public Object getSavingsInterest(final Integer savingsID) {
@@ -689,10 +748,12 @@ public class SavingsAccountHelper {
         return response;
     }
 
-    private HashMap performSavingApplicationActions(final String postURLForSavingsTransaction, final String jsonToBeSent,
+    private HashMap performSavingApplicationActions(final String postURLForSavingsTransaction,
+            final String jsonToBeSent,
             final Boolean isBlock) {
         HashMap status = null;
-        final HashMap response = Utils.performServerPost(this.requestSpec, this.responseSpec, postURLForSavingsTransaction, jsonToBeSent,
+        final HashMap response = Utils.performServerPost(this.requestSpec, this.responseSpec,
+                postURLForSavingsTransaction, jsonToBeSent,
                 CommonConstants.RESPONSE_CHANGES);
         if (response != null) {
             status = (HashMap) response.get("status");
@@ -716,7 +777,8 @@ public class SavingsAccountHelper {
                 getCloseAccountJSON(withdrawBalance, closedOnDate), jsonAttributeToGetBack);
     }
 
-    public Object closeSavingsAccountPostInterestAndGetBackRequiredField(final Integer savingsID, String withdrawBalance,
+    public Object closeSavingsAccountPostInterestAndGetBackRequiredField(final Integer savingsID,
+            String withdrawBalance,
             final String jsonAttributeToGetBack, final String closedOnDate) {
         LOG.info("---------------------------------- CLOSE SAVINGS APPLICATION ----------------------------------");
         return performSavingActions(createSavingsOperationURL(CLOSE_SAVINGS_COMMAND, savingsID),
@@ -763,8 +825,10 @@ public class SavingsAccountHelper {
                 getAccountActivationJSON(activationDate), IS_BLOCK);
     }
 
-    public Object inactivateCharge(final Integer chargeId, final Integer savingsId, final String jsonAttributeToGetBack) {
-        return performSavingActions(createChargesURL("inactivate", savingsId, chargeId), getSavingsInactivateChargeJSON(),
+    public Object inactivateCharge(final Integer chargeId, final Integer savingsId,
+            final String jsonAttributeToGetBack) {
+        return performSavingActions(createChargesURL("inactivate", savingsId, chargeId),
+                getSavingsInactivateChargeJSON(),
                 jsonAttributeToGetBack);
     }
 
@@ -776,14 +840,16 @@ public class SavingsAccountHelper {
         return josn;
     }
 
-    public static Integer openSavingsAccount(final RequestSpecification requestSpec, final ResponseSpecification responseSpec,
+    public static Integer openSavingsAccount(final RequestSpecification requestSpec,
+            final ResponseSpecification responseSpec,
             final Integer clientId, final String minimumOpeningBalance) {
         final Integer savingsProductID = createSavingsProduct(requestSpec, responseSpec, minimumOpeningBalance);
         Assertions.assertNotNull(savingsProductID);
 
         SavingsAccountHelper savingsAccountHelper = new SavingsAccountHelper(requestSpec, responseSpec);
 
-        final Integer savingsId = savingsAccountHelper.applyForSavingsApplication(clientId, savingsProductID, ACCOUNT_TYPE_INDIVIDUAL);
+        final Integer savingsId = savingsAccountHelper.applyForSavingsApplication(clientId, savingsProductID,
+                ACCOUNT_TYPE_INDIVIDUAL);
         Assertions.assertNotNull(savingsProductID);
 
         HashMap savingsStatusHashMap = SavingsStatusChecker.getStatusOfSavings(requestSpec, responseSpec, savingsId);
@@ -797,7 +863,8 @@ public class SavingsAccountHelper {
         return savingsId;
     }
 
-    private static Integer createSavingsProduct(final RequestSpecification requestSpec, final ResponseSpecification responseSpec,
+    private static Integer createSavingsProduct(final RequestSpecification requestSpec,
+            final ResponseSpecification responseSpec,
             final String minOpenningBalance) {
         LOG.info("------------------------------CREATING NEW SAVINGS PRODUCT ---------------------------------------");
         SavingsProductHelper savingsProductHelper = new SavingsProductHelper();
@@ -828,7 +895,8 @@ public class SavingsAccountHelper {
     public Workbook getSavingsWorkbook(String dateFormat) throws IOException {
         requestSpec.header(HttpHeaders.CONTENT_TYPE, "application/vnd.ms-excel");
         byte[] byteArray = Utils.performGetBinaryResponse(requestSpec, responseSpec,
-                SAVINGS_ACCOUNT_URL + "/downloadtemplate" + "?" + Utils.TENANT_IDENTIFIER + "&dateFormat=" + dateFormat);
+                SAVINGS_ACCOUNT_URL + "/downloadtemplate" + "?" + Utils.TENANT_IDENTIFIER + "&dateFormat="
+                        + dateFormat);
         InputStream inputStream = new ByteArrayInputStream(byteArray);
         Workbook workbook = new HSSFWorkbook(inputStream);
         return workbook;
@@ -840,13 +908,15 @@ public class SavingsAccountHelper {
         String legalFormType = null;
         requestSpec.header(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA);
         return Utils.performServerTemplatePost(requestSpec, responseSpec,
-                SAVINGS_ACCOUNT_URL + "/uploadtemplate" + "?" + Utils.TENANT_IDENTIFIER, legalFormType, file, locale, dateFormat);
+                SAVINGS_ACCOUNT_URL + "/uploadtemplate" + "?" + Utils.TENANT_IDENTIFIER, legalFormType, file, locale,
+                dateFormat);
     }
 
     public String getOutputTemplateLocation(final String importDocumentId) {
         requestSpec.header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_PLAIN);
         return Utils.performServerOutputTemplateLocationGet(requestSpec, responseSpec,
-                "/fineract-provider/api/v1/imports/getOutputTemplateLocation" + "?" + Utils.TENANT_IDENTIFIER, importDocumentId);
+                "/fineract-provider/api/v1/imports/getOutputTemplateLocation" + "?" + Utils.TENANT_IDENTIFIER,
+                importDocumentId);
     }
 
     // gsim testing
@@ -856,13 +926,15 @@ public class SavingsAccountHelper {
     }
 
     public HashMap approveGsimSavingsOnDate(final Integer gsimID, final String approvalDate) {
-        LOG.info("--------------------------------- APPROVING GSIM SAVINGS APPLICATION ------------------------------------");
+        LOG.info(
+                "--------------------------------- APPROVING GSIM SAVINGS APPLICATION ------------------------------------");
         final String savingsOperationURL = createSavingsGsimOperationURL(APPROVE_SAVINGS_COMMAND, gsimID);
 
         if (approvalDate == null || approvalDate.equals("")) {
             return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJSON(), IS_BLOCK);
         }
-        return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJsonOnDate(approvalDate), IS_BLOCK);
+        return performSavingApplicationActions(savingsOperationURL, getApproveSavingsAsJsonOnDate(approvalDate),
+                IS_BLOCK);
     }
 
     public HashMap rejectGsimApplication(final Integer gsimID) {
@@ -873,14 +945,17 @@ public class SavingsAccountHelper {
 
     public List rejectGsimApplicationWithErrorCode(final Integer gsimID, final String date) {
         LOG.info("--------------------------------- REJECT SAVINGS APPLICATION -------------------------------");
-        return (List) performSavingActions(createSavingsGsimOperationURL(REJECT_SAVINGS_COMMAND, gsimID), getRejectedSavingsAsJSON(date),
+        return (List) performSavingActions(createSavingsGsimOperationURL(REJECT_SAVINGS_COMMAND, gsimID),
+                getRejectedSavingsAsJSON(date),
                 CommonConstants.RESPONSE_ERROR);
     }
 
     public HashMap undoApprovalGsimSavings(final Integer gsimId) {
-        LOG.info("--------------------------------- UNDO APPROVING GSIM SAVINGS APPLICATION -------------------------------");
+        LOG.info(
+                "--------------------------------- UNDO APPROVING GSIM SAVINGS APPLICATION -------------------------------");
         final String undoBodyJson = "{'note':'UNDO APPROVAL'}";
-        return performSavingApplicationActions(createSavingsGsimOperationURL(UNDO_APPROVAL_SAVINGS_COMMAND, gsimId), undoBodyJson,
+        return performSavingApplicationActions(createSavingsGsimOperationURL(UNDO_APPROVAL_SAVINGS_COMMAND, gsimId),
+                undoBodyJson,
                 IS_BLOCK);
     }
 
@@ -893,18 +968,22 @@ public class SavingsAccountHelper {
 
     }
 
-    public static Integer depositGsimApplication(Integer savingsID, final String savingsArrays, final RequestSpecification requestSpec,
+    public static Integer depositGsimApplication(Integer savingsID, final String savingsArrays,
+            final RequestSpecification requestSpec,
             final ResponseSpecification responseSpec) {
 
         final String depositGsimURL = SAVINGS_ACCOUNT_URL + "/" + savingsID + "/transactions" + "?" + "command="
                 + GSIM_DEPOSIT_SAVINGS_COMMAND + "&" + Utils.TENANT_IDENTIFIER;
         LOG.info("depositGsimURL : {} ", depositGsimURL);
-        return Utils.performServerPost(requestSpec, responseSpec, depositGsimURL, savingsArrays, CommonConstants.RESPONSE_RESOURCE_ID);
+        return Utils.performServerPost(requestSpec, responseSpec, depositGsimURL, savingsArrays,
+                CommonConstants.RESPONSE_RESOURCE_ID);
     }
 
     public HashMap activateGsimSavings(final Integer gsimID) {
-        LOG.info("---------------------------------- ACTIVATING GSIM SAVINGS APPLICATION ----------------------------------");
-        return performSavingApplicationActions(createSavingsGsimOperationURL(ACTIVATE_SAVINGS_COMMAND, gsimID), getActivatedSavingsAsJSON(),
+        LOG.info(
+                "---------------------------------- ACTIVATING GSIM SAVINGS APPLICATION ----------------------------------");
+        return performSavingApplicationActions(createSavingsGsimOperationURL(ACTIVATE_SAVINGS_COMMAND, gsimID),
+                getActivatedSavingsAsJSON(),
                 IS_BLOCK);
     }
 
@@ -921,11 +1000,27 @@ public class SavingsAccountHelper {
                 getCloseAccountJSON(withdrawBalance, closedOnDate), jsonAttributeToGetBack);
     }
 
-    public HashMap updateGsimApplication(final Integer gsimID, final Integer clientID, final Integer groupID, final Integer productID) {
+    public HashMap updateGsimApplication(final Integer gsimID, final Integer clientID, final Integer groupID,
+            final Integer productID) {
         LOG.info("--------------------------------- UPDATE GSIM SAVINGS APPLICATION -------------------------------");
-        final String GSIM_URL = "/fineract-provider/api/v1/savingsaccounts/gsim/" + gsimID + "?" + Utils.TENANT_IDENTIFIER;
+        final String GSIM_URL = "/fineract-provider/api/v1/savingsaccounts/gsim/" + gsimID + "?"
+                + Utils.TENANT_IDENTIFIER;
         return Utils.performServerPut(requestSpec, responseSpec, GSIM_URL,
                 updateGsimJSON(clientID.toString(), groupID.toString(), productID.toString()), "");
+    }
+
+    public String retrieveAllSavingsAccountsWithBirthday(final Integer birthdayMonth, final Integer birthdayDay) {
+        LOG.info(
+                "--------------------------------- RETRIEVING ALL SAVINGS ACCOUNTS WITH BIRTHDAY FILTER -------------------------------");
+        final String GET_SAVINGS_WITH_BIRTHDAY_URL = SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER
+                + "&birthdayMonth=" + birthdayMonth + "&birthdayDay=" + birthdayDay;
+        return Utils.performServerGet(requestSpec, responseSpec, GET_SAVINGS_WITH_BIRTHDAY_URL);
+    }
+
+    public String retrieveAllSavingsAccounts() {
+        LOG.info("--------------------------------- RETRIEVING ALL SAVINGS ACCOUNTS -------------------------------");
+        final String GET_SAVINGS_URL = SAVINGS_ACCOUNT_URL + "?" + Utils.TENANT_IDENTIFIER;
+        return Utils.performServerGet(requestSpec, responseSpec, GET_SAVINGS_URL);
     }
 
 }
